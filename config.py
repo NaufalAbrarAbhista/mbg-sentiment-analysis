@@ -1,15 +1,38 @@
+# ==========================================================
+# File        : config.py
+# Fungsi      : Menyimpan seluruh konfigurasi aplikasi
+# Tahap RUP   : Elaboration → Construction
+#
+# WBS:
+# T14 Analisis Requirement                 (2 hari)
+# T18 Implementasi Program                 (12 hari)
+#
+# Durasi implementasi file : ±2 hari
+# ==========================================================
+
 import os
 import torch
 
-# Device yang digunakan untuk inferensi
+# ----------------------------------------------------------
+# Konfigurasi device untuk proses inferensi
+# (CPU/GPU otomatis)
+# ----------------------------------------------------------
+
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-# Label Mapping
+# ----------------------------------------------------------
+# Mapping label numerik menjadi label sentimen
+# ----------------------------------------------------------
+
 LABEL_MAP = {
     0: "Negatif",
     1: "Netral",
     2: "Positif"
 }
+
+# ----------------------------------------------------------
+# Mapping label sentimen menjadi nilai numerik
+# ----------------------------------------------------------
 
 LABEL_TO_NUM = {
     "negatif": 0,
@@ -17,7 +40,10 @@ LABEL_TO_NUM = {
     "positif": 2
 }
 
-# Daftar skenario model
+# ----------------------------------------------------------
+# Daftar skenario model Fine-Tuning IndoBERT
+# ----------------------------------------------------------
+
 SKENARIO_OPTIONS = {
     "Skenario 1 — LR=2e-5, Epoch=2": "skenario_1",
     "Skenario 2 — LR=2e-5, Epoch=3": "skenario_2",
@@ -29,7 +55,10 @@ SKENARIO_OPTIONS = {
     "Skenario 8 — LR=3e-5, Epoch=5": "skenario_8",
 }
 
-# Informasi masing-masing model
+# ----------------------------------------------------------
+# Parameter masing-masing skenario model
+# ----------------------------------------------------------
+
 MODEL_INFO = {
     "skenario_1": {"lr": "2e-5", "epoch": 2, "batch": 32},
     "skenario_2": {"lr": "2e-5", "epoch": 3, "batch": 32},
@@ -41,5 +70,23 @@ MODEL_INFO = {
     "skenario_8": {"lr": "3e-5", "epoch": 5, "batch": 32},
 }
 
-# Direktori utama project
+# ----------------------------------------------------------
+# Direktori utama aplikasi
+# ----------------------------------------------------------
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# ----------------------------------------------------------
+# Lokasi model hasil Fine-Tuning
+# ----------------------------------------------------------
+
+MODEL_PATHS = {
+    "skenario_1": "/Users/naufalabrarabhista/Downloads/FILE SKRIPSI/Skenario 1/model",
+    "skenario_2": "/Users/naufalabrarabhista/Downloads/FILE SKRIPSI/Skenario 2/model",
+    "skenario_3": "/Users/naufalabrarabhista/Downloads/FILE SKRIPSI/Skenario 3/model",
+    "skenario_4": "/Users/naufalabrarabhista/Downloads/FILE SKRIPSI/Skenario 4/model",
+    "skenario_5": "/Users/naufalabrarabhista/Downloads/FILE SKRIPSI/Skenario 5/model",
+    "skenario_6": "/Users/naufalabrarabhista/Downloads/FILE SKRIPSI/Skenario 6/model",
+    "skenario_7": "/Users/naufalabrarabhista/Downloads/FILE SKRIPSI/Skenario 7/model",
+    "skenario_8": "/Users/naufalabrarabhista/Downloads/FILE SKRIPSI/Skenario 8/model",
+}

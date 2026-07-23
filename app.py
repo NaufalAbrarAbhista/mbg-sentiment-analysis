@@ -1,3 +1,17 @@
+# ==========================================================
+# File        : app.py
+# Fungsi      : Halaman utama aplikasi Streamlit
+# Tahap RUP   : Construction → Transition
+#
+# WBS:
+# T16 Mendesain Interface                 (2 hari)
+# T18 Implementasi Program               (12 hari)
+# T20 Implementasi Pengujian              (3 hari)
+# T21 Perbaikan Program                   (4 hari)
+#
+# Durasi implementasi file : ±5 hari
+# ==========================================================
+
 import streamlit as st
 import pandas as pd
 
@@ -20,6 +34,10 @@ from utils import (
     plot_confidence_bar,
 )
 
+# ----------------------------------------------------------
+# Halaman prediksi menggunakan input manual
+# ----------------------------------------------------------
+
 def page_manual(model, tokenizer):
     st.subheader("Input Teks Manual")
     teks = st.text_area("Masukkan komentar:", height=120,
@@ -32,6 +50,10 @@ def page_manual(model, tokenizer):
         st.markdown(f"### Hasil: {warna[label]} **{label}**")
         st.metric("Confidence", f"{conf * 100:.2f}%")
         plot_confidence_bar(probs)
+
+# ----------------------------------------------------------
+# Halaman prediksi menggunakan file CSV/TSV
+# ----------------------------------------------------------
 
 def page_file(model, tokenizer):
     st.subheader("Upload File Komentar")
@@ -101,6 +123,16 @@ def page_file(model, tokenizer):
             mime="text/csv"
         )
 
+# ----------------------------------------------------------
+# Fungsi utama aplikasi
+#
+# Aktivitas:
+# - Menampilkan konfigurasi model
+# - Memuat model dan tokenizer
+# - Menentukan mode input
+# - Menampilkan hasil prediksi
+# ----------------------------------------------------------
+
 def main():
     st.set_page_config(
         page_title="Analisis Sentimen MBG",
@@ -109,14 +141,17 @@ def main():
     )
 
     with st.sidebar:
-        st.title("🍱 Analisis Sentimen")
-        st.caption("Program Makan Bergizi Gratis (MBG)")
+        st.markdown("### Analisis Sentimen Opini Masyarakat Terhadap Program Makan Bergizi Gratis Menggunakan Fine-Tuning IndoBERT")
         st.divider()
 
         st.subheader("⚙️ Konfigurasi Model")
-        skenario_label = st.selectbox("Pilih Skenario:", list(SKENARIO_OPTIONS.keys()))
-        skenario_key   = SKENARIO_OPTIONS[skenario_label]
-        info           = MODEL_INFO[skenario_key]
+        skenario_label = st.selectbox(
+            "Pilih Skenario:",
+            list(SKENARIO_OPTIONS.keys())
+        )
+
+        skenario_key = SKENARIO_OPTIONS[skenario_label]
+        info = MODEL_INFO[skenario_key]
 
         st.markdown(f"""
         | Parameter | Nilai |
@@ -128,25 +163,30 @@ def main():
         """)
 
         st.divider()
-        mode = st.radio("Mode Input:", ["Manual Input", "Upload File"])
+        mode = st.radio(
+            "Mode Input:",
+            ["Manual Input", "Upload File"]
+        )
 
+    # Load model & tokenizer
     try:
-        model     = load_model(skenario_key)
-        tokenizer = load_tokenizer()
+        model = load_model(skenario_key)
+        tokenizer = load_tokenizer(skenario_key)
         st.sidebar.success("Model berhasil dimuat ✓")
-    except FileNotFoundError:
-        st.sidebar.error(f"File model `model/model_{skenario_key}.pth` tidak ditemukan.")
-        st.warning(f"Pastikan file model ada di folder `model/` dengan nama `model_{skenario_key}.pth`.")
+
+    except Exception as e:
+        st.sidebar.error("Gagal memuat model.")
+        st.exception(e)
         return
 
-    st.title("Analisis Sentimen Komentar TikTok")
-    st.markdown("**Program Makan Bergizi Gratis (MBG)** — Fine-tuning IndoBERT")
+    st.title("Analisis Sentimen Opini Masyarakat Terhadap Program Makan Bergizi Gratis Menggunakan Fine-Tuning IndoBERT")
     st.divider()
 
     if mode == "Manual Input":
         page_manual(model, tokenizer)
     else:
         page_file(model, tokenizer)
+
 
 if __name__ == "__main__":
     main()

@@ -1,3 +1,16 @@
+# ==========================================================
+# File        : utils.py
+# Fungsi      : Menyediakan fungsi utilitas aplikasi
+# Tahap RUP   : Construction
+#
+# WBS:
+# T18 Implementasi Program                (12 hari)
+# T20 Implementasi Pengujian              (3 hari)
+# T21 Perbaikan Program                   (4 hari)
+#
+# Durasi implementasi file : ±5 hari
+# ==========================================================
+
 import os
 import streamlit as st
 import pandas as pd
@@ -12,35 +25,28 @@ from config import (
     DEVICE,
     LABEL_MAP,
     LABEL_TO_NUM,
-    BASE_DIR,
+    MODEL_PATHS,
 )
 
+# ----------------------------------------------------------
+# Memuat tokenizer IndoBERT
+# ----------------------------------------------------------
 
 @st.cache_resource
-def load_tokenizer():
+def load_tokenizer(skenario_key: str):
     return BertTokenizer.from_pretrained(
-        "indobenchmark/indobert-base-p1"
+        MODEL_PATHS[skenario_key]
     )
 
+# ----------------------------------------------------------
+# Memuat model Fine-Tuning IndoBERT
+# ----------------------------------------------------------
 
 @st.cache_resource
-def load_model(skenario_key: str):
-    model_path = os.path.join(
-        BASE_DIR,
-        "model",
-        f"model_{skenario_key}.pth"
-    )
+def load_model(skenario_key):
 
     model = BertForSequenceClassification.from_pretrained(
-        "indobenchmark/indobert-base-p1",
-        num_labels=3
-    )
-
-    model.load_state_dict(
-        torch.load(
-            model_path,
-            map_location=DEVICE
-        )
+        MODEL_PATHS[skenario_key]
     )
 
     model.to(DEVICE)
@@ -48,6 +54,14 @@ def load_model(skenario_key: str):
 
     return model
 
+    model.to(DEVICE)
+    model.eval()
+
+    return model
+
+# ----------------------------------------------------------
+# Melakukan prediksi sentimen terhadap input teks
+# ----------------------------------------------------------
 
 def predict(text: str, model, tokenizer):
 
@@ -84,6 +98,9 @@ def predict(text: str, model, tokenizer):
         probs.squeeze().tolist()
     )
 
+# ----------------------------------------------------------
+# Menampilkan confusion matrix hasil evaluasi
+# ----------------------------------------------------------
 
 def plot_confusion_matrix(y_true, y_pred):
 
@@ -115,6 +132,9 @@ def plot_confusion_matrix(y_true, y_pred):
 
     plt.close()
 
+# ----------------------------------------------------------
+# Menampilkan distribusi hasil prediksi
+# ----------------------------------------------------------
 
 def plot_distribution(df):
 
@@ -173,6 +193,9 @@ def plot_distribution(df):
 
     plt.close()
 
+# ----------------------------------------------------------
+# Menampilkan confidence score tiap kelas
+# ----------------------------------------------------------
 
 def plot_confidence_bar(probs: list):
 
